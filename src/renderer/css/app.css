@@ -244,3 +244,76 @@ button { font-family: inherit; }
 }
 .the-game:hover .the-ghim { opacity: 1; }
 .the-ghim.dang-ghim { opacity: 1; color: var(--canh-bao); }
+
+/* ---------- The tai khoan ---------- */
+
+.the-acc {
+  position: relative;
+  background: var(--nen-cao);
+  border: 1px solid var(--vien);
+  border-radius: var(--ban-kinh);
+  padding: 10px 12px 10px 16px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.the-acc:hover { border-color: var(--vien-sang); }
+.the-acc.dang-loc { border-color: var(--nhan-manh); background: #21252c; }
+
+/* Cung sac do voi dai so huu tren poster, de mat noi duoc hai thu voi nhau. */
+.the-acc-vach {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+
+.the-acc-nhan {
+  font-size: 13px;
+  font-weight: 600;
+  padding-right: 28px;
+}
+
+.the-acc-phu {
+  font-size: 11px;
+  color: var(--chu-rat-mo);
+  font-family: var(--font-so);
+}
+
+.the-acc-so {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 11px;
+  color: var(--chu-rat-mo);
+  font-family: var(--font-so);
+  font-variant-numeric: tabular-nums;
+}
+
+.the-acc-canh-bao {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--canh-bao);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.the-acc-hanh-dong {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11px;
+  color: var(--chu-rat-mo);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.the-acc-hanh-dong:hover { color: var(--chu); }
+.the-acc-hanh-dong.nguy-hiem:hover { color: var(--loi); }
+
+.canh-rong {
+  font-size: 12px;
+  color: var(--chu-rat-mo);
+  line-height: 1.5;
+  padding: 4px;
+}
