@@ -1,5 +1,6 @@
 const SECRET_FIELDS = {
   refreshToken: 'encRefreshToken',
+  accessToken: 'encAccessToken',
   password: 'encPassword',
   sharedSecret: 'encSharedSecret',
   identitySecret: 'encIdentitySecret',

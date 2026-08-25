@@ -111,3 +111,12 @@ test('hai tai khoan them lien tiep co id khac nhau', () => {
   const b = api.addAccount({ label: 'B', accountName: 'b', steamId64: '2' });
   assert.notStrictEqual(a.id, b.id);
 });
+
+test('accessToken cung la truong bi mat duoc ma hoa', () => {
+  const { store, api } = setup();
+  const acc = api.addAccount({
+    label: 'A', accountName: 'a', steamId64: '1', accessToken: 'at-123',
+  });
+  assert.strictEqual(api.getSecret(acc.id, 'accessToken'), 'at-123');
+  assert.ok(!JSON.stringify(store._raw()).includes('"at-123"'));
+});

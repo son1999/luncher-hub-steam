@@ -121,6 +121,7 @@ Store `steam-hub-data`:
         steamId64:       string,      // từ token, không phải người dùng gõ
         avatarUrl:       string|null,
         encRefreshToken: string,      // safeStorage
+        encAccessToken:  string,      // safeStorage, giu luon token nhan duoc luc dang nhap
         encPassword:     string|null, // safeStorage, cho mặt client desktop
         encSharedSecret: string|null, // safeStorage, sinh mã TOTP
         encIdentitySecret: string|null, // safeStorage, chỉ khi bật hướng B
@@ -160,7 +161,9 @@ không cần người dùng gõ SteamID64 nữa. Mặc định `label` lấy the
 
 ### 8.2 Đồng bộ thư viện
 
-Với mỗi tài khoản: lấy `access_token` (làm mới từ `refresh_token` nếu đã quá hạn), gọi
+Với mỗi tài khoản: dùng `access_token` đã lưu nếu còn hạn, chỉ đổi từ `refresh_token` khi
+đã quá hạn. Bước đổi token là chỗ dễ hỏng nhất trong cả luồng — Steam có thể vô hiệu hoá
+refresh token dù nó chưa hết hạn — nên tránh gọi khi không cần. Gọi
 
     GET https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/
         ?access_token=<token>&steamid=<id>

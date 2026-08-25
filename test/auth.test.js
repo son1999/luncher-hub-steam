@@ -145,3 +145,25 @@ test('layAccessToken khong de lai phien treo trong bo nho', async () => {
   await auth.layAccessToken('refresh-abc');
   assert.strictEqual(auth.activeCount(), 0);
 });
+
+test('doc han dung tu JWT', () => {
+  const { auth } = setup();
+  // JWT gia: phan payload chua exp = 2000000000 (nam 2033)
+  const payload = Buffer.from(JSON.stringify({ exp: 2000000000 })).toString('base64url');
+  assert.strictEqual(auth.hanCuaToken(`x.${payload}.y`), 2000000000 * 1000);
+});
+
+test('token khong phai JWT thi coi nhu het han ngay', () => {
+  const { auth } = setup();
+  assert.strictEqual(auth.hanCuaToken('rac'), 0);
+  assert.strictEqual(auth.hanCuaToken(null), 0);
+});
+
+test('waitFor tra ve ca han cua access token', async () => {
+  const { auth, daTao } = setup();
+  const { sessionId } = await auth.beginQr();
+  const cho = auth.waitFor(sessionId);
+  daTao[0].xacThucXong();
+  const kq = await cho;
+  assert.ok('accessTokenExpiresAt' in kq);
+});

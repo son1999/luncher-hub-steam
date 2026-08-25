@@ -29,6 +29,7 @@ function deps(overrides) {
       waitFor: async () => ({ refreshToken: 'r', accessToken: 'a', accountName: 'n', steamId64: '1' }),
       cancel: () => true,
       layAccessToken: async (rt) => `access-tu-${rt}`,
+      hanCuaToken: () => Date.now() + 3600000,
     },
     library: { refreshLibrary: async () => ({ games: [], errors: [], accountStates: {} }) },
     switcher: { start: async () => ({ status: 'launching' }), confirm: () => {} },
@@ -129,4 +130,60 @@ test('library:refresh doi refresh token sang access token truoc khi goi API', as
   registerIpc({ ipcMain: ipc, deps: d });
   await ipc._goi('library:refresh');
   assert.deepStrictEqual(tokenDaDung, ['access-tu-refresh-abc']);
+});
+
+test('dung access token da luu khi no con han, khong goi doi token', async () => {
+  const d = deps();
+  let daGoiDoiToken = false;
+  d.auth.layAccessToken = async () => { daGoiDoiToken = true; return 'khong-nen-dung'; };
+  d.accountStore.listAccounts = () => [
+    { id: 'a', label: 'A', steamId64: '1', accountName: 'a', tokenExpiresAt: Date.now() + 3600000 },
+  ];
+  d.accountStore.getSecret = (id, f) => (f === 'accessToken' ? 'at-con-han' : 'rt');
+  const tokenDaDung = [];
+  d.library = {
+    refreshLibrary: async (accounts, layToken) => {
+      for (const acc of accounts) tokenDaDung.push(await layToken(acc));
+      return { games: [], errors: [], accountStates: {} };
+    },
+  };
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('library:refresh');
+  assert.deepStrictEqual(tokenDaDung, ['at-con-han']);
+  assert.strictEqual(daGoiDoiToken, false, 'khong duoc goi doi token khi con han');
+});
+
+test('access token het han thi doi tu refresh token', async () => {
+  const d = deps();
+  d.auth.layAccessToken = async (rt) => `at-moi-tu-${rt}`;
+  d.accountStore.listAccounts = () => [
+    { id: 'a', label: 'A', steamId64: '1', accountName: 'a', tokenExpiresAt: Date.now() - 1000 },
+  ];
+  d.accountStore.getSecret = (id, f) => (f === 'accessToken' ? 'at-het-han' : 'rt-abc');
+  const tokenDaDung = [];
+  d.library = {
+    refreshLibrary: async (accounts, layToken) => {
+      for (const acc of accounts) tokenDaDung.push(await layToken(acc));
+      return { games: [], errors: [], accountStates: {} };
+    },
+  };
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('library:refresh');
+  assert.deepStrictEqual(tokenDaDung, ['at-moi-tu-rt-abc']);
+});
+
+test('auth:finish luu ca access token va han cua no', async () => {
+  const d = deps();
+  let daThem = null;
+  d.auth.waitFor = async () => ({
+    refreshToken: 'r', accessToken: 'a', accessTokenExpiresAt: 1234, accountName: 'n', steamId64: '1',
+  });
+  d.accountStore.addAccount = (data) => { daThem = data; return { id: 'moi' }; };
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('auth:finish', { sessionId: 's1' });
+  assert.strictEqual(daThem.accessToken, 'a');
+  assert.strictEqual(daThem.tokenExpiresAt, 1234);
 });

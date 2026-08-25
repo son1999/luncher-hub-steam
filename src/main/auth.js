@@ -1,6 +1,20 @@
 // Moi loi goi steam-session nam trong file nay. Thu vien do dung lai giao
 // thuc tu quan sat chu khong phai SDK chinh thuc, nen khoanh vung de khi no
 // hong thi chi mot cho phai sua.
+// Token cua Steam la JWT; truong exp cho biet no song den bao gio. Doc duoc
+// han thi khong phai goi API chi de biet token con dung duoc khong.
+function hanCuaToken(token) {
+  if (!token || typeof token !== 'string') return 0;
+  const phan = token.split('.');
+  if (phan.length < 2) return 0;
+  try {
+    const payload = JSON.parse(Buffer.from(phan[1], 'base64').toString('utf8'));
+    return payload.exp ? payload.exp * 1000 : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
 function createAuth({ createSession, totp, qr, now }) {
   const dongHo = now || (() => Date.now());
   const phienDangMo = new Map();
@@ -13,6 +27,7 @@ function createAuth({ createSession, totp, qr, now }) {
         resolve({
           refreshToken: session.refreshToken,
           accessToken: session.accessToken,
+          accessTokenExpiresAt: hanCuaToken(session.accessToken),
           accountName: session.accountName,
           steamId64: session.steamID.getSteamID64(),
         });
@@ -100,9 +115,10 @@ function createAuth({ createSession, totp, qr, now }) {
     submitGuard,
     waitFor,
     layAccessToken,
+    hanCuaToken,
     cancel,
     activeCount: () => phienDangMo.size,
   };
 }
 
-module.exports = { createAuth };
+module.exports = { createAuth, hanCuaToken };

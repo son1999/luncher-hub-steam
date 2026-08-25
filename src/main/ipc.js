@@ -25,10 +25,13 @@ function registerIpc({ ipcMain, deps }) {
       accountName: kq.accountName,
       steamId64: kq.steamId64,
       refreshToken: kq.refreshToken,
+      // Giu luon access token vua nhan duoc. Di xin lai tu refresh token la
+      // buoc hay hong nhat trong ca luong, tranh duoc thi tranh.
+      accessToken: kq.accessToken,
+      tokenExpiresAt: kq.accessTokenExpiresAt || 0,
       password: password || null,
       sharedSecret: sharedSecret || null,
       identitySecret: identitySecret || null,
-      tokenExpiresAt: 0,
     });
   });
 
@@ -36,6 +39,8 @@ function registerIpc({ ipcMain, deps }) {
     const kq = await auth.waitFor(sessionId);
     return accountStore.updateAccount(accountId, {
       refreshToken: kq.refreshToken,
+      accessToken: kq.accessToken,
+      tokenExpiresAt: kq.accessTokenExpiresAt || 0,
       needsReauth: false,
     });
   });
@@ -43,9 +48,19 @@ function registerIpc({ ipcMain, deps }) {
   dat('library:refresh', async () => {
     const accounts = accountStore.listAccounts();
     const kq = await library.refreshLibrary(accounts, async (acc) => {
+      // Con han thi dung thang, khoi phai xin lai.
+      const daCo = accountStore.getSecret(acc.id, 'accessToken');
+      if (daCo && acc.tokenExpiresAt > Date.now()) return daCo;
+
       const refreshToken = accountStore.getSecret(acc.id, 'refreshToken');
       if (!refreshToken) throw new Error('Chua co token. Can dang nhap lai tai khoan nay.');
-      return auth.layAccessToken(refreshToken);
+
+      const moi = await auth.layAccessToken(refreshToken);
+      accountStore.updateAccount(acc.id, {
+        accessToken: moi,
+        tokenExpiresAt: auth.hanCuaToken(moi),
+      });
+      return moi;
     });
     cache.set(kq.games);
     for (const [id, trangThai] of Object.entries(kq.accountStates)) {
