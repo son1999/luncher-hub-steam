@@ -26,7 +26,7 @@
 
   // Ma QR co thoi han ngan. Khi phien het gio thi ve ma moi thay vi de
   // nguoi dung quet mot ma da chet.
-  async function veQr(hop, khung, xong) {
+  async function veQr(hop, khung, xong, guiPhien) {
     khung.innerHTML = '';
     khung.appendChild(el('span', { class: 'dang-tai', text: 'Đang lấy mã…' }));
 
@@ -37,12 +37,11 @@
       khung.innerHTML = '';
       khung.appendChild(el('img', { src: qrDataUrl, alt: 'Mã QR đăng nhập Steam' }));
 
-      window.hub.auth
-        .finish({ sessionId })
+      guiPhien(sessionId, {})
         .then((acc) => { phienDangCho = null; xong(acc); })
         .catch((e) => {
           phienDangCho = null;
-          if (/het gio/i.test(e.message)) veQr(hop, khung, xong);
+          if (/het gio/i.test(e.message)) veQr(hop, khung, xong, guiPhien);
           else veLoi(hop, e.message);
         });
     } catch (e) {
@@ -51,7 +50,7 @@
     }
   }
 
-  function veFormMatKhau(hop, than, xong) {
+  function veFormMatKhau(hop, than, xong, guiPhien) {
     than.innerHTML = '';
 
     const oTen = el('input', { name: 'accountName' });
@@ -75,8 +74,7 @@
           password: oMatKhau.value,
           sharedSecret: oSecret.value.trim() || null,
         });
-        const acc = await window.hub.auth.finish({
-          sessionId,
+        const acc = await guiPhien(sessionId, {
           label: oNhan.value.trim() || null,
           password: oMatKhau.value,
           sharedSecret: oSecret.value.trim() || null,
@@ -131,19 +129,26 @@
       onXong(acc);
     }
 
+    // Dang nhap lai phai cap nhat tai khoan dang co, khong duoc tao ban sao.
+    function guiPhien(sessionId, extra) {
+      return account
+        ? window.hub.auth.reauth(Object.assign({ accountId: account.id, sessionId }, extra))
+        : window.hub.auth.finish(Object.assign({ sessionId }, extra));
+    }
+
     function chonQr() {
       tabQr.classList.add('dang-chon');
       tabMatKhau.classList.remove('dang-chon');
       than.innerHTML = '';
       than.appendChild(khungQr);
-      veQr(hop, khungQr, hoanTat);
+      veQr(hop, khungQr, hoanTat, guiPhien);
     }
 
     function chonMatKhau() {
       tabMatKhau.classList.add('dang-chon');
       tabQr.classList.remove('dang-chon');
       huyPhienDangCho();
-      veFormMatKhau(hop, than, hoanTat);
+      veFormMatKhau(hop, than, hoanTat, guiPhien);
     }
 
     tabQr.addEventListener('click', chonQr);

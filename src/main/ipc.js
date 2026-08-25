@@ -35,14 +35,20 @@ function registerIpc({ ipcMain, deps }) {
     });
   });
 
-  dat('auth:reauth', async (_e, { accountId, sessionId }) => {
+  dat('auth:reauth', async (_e, { accountId, sessionId, password, sharedSecret, identitySecret }) => {
     const kq = await auth.waitFor(sessionId);
-    return accountStore.updateAccount(accountId, {
+    const patch = {
       refreshToken: kq.refreshToken,
       accessToken: kq.accessToken,
       tokenExpiresAt: kq.accessTokenExpiresAt || 0,
       needsReauth: false,
-    });
+    };
+    // Chi ghi de seed khi nguoi dung that su nhap moi. Truyen null vao day
+    // se xoa mat seed cu ho da luu tu truoc.
+    if (password) patch.password = password;
+    if (sharedSecret) patch.sharedSecret = sharedSecret;
+    if (identitySecret) patch.identitySecret = identitySecret;
+    return accountStore.updateAccount(accountId, patch);
   });
 
   dat('library:refresh', async () => {

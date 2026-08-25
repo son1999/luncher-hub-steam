@@ -187,3 +187,41 @@ test('auth:finish luu ca access token va han cua no', async () => {
   assert.strictEqual(daThem.accessToken, 'a');
   assert.strictEqual(daThem.tokenExpiresAt, 1234);
 });
+
+test('auth:reauth cap nhat tai khoan cu chu khong tao tai khoan moi', async () => {
+  const d = deps();
+  let daThem = false;
+  let daCapNhat = null;
+  d.accountStore.addAccount = () => { daThem = true; return { id: 'moi' }; };
+  d.accountStore.updateAccount = (id, patch) => { daCapNhat = [id, patch]; return { id }; };
+  d.auth.waitFor = async () => ({
+    refreshToken: 'r2', accessToken: 'a2', accessTokenExpiresAt: 999, accountName: 'n', steamId64: '1',
+  });
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('auth:reauth', { accountId: 'a', sessionId: 's1' });
+  assert.strictEqual(daThem, false, 'khong duoc tao tai khoan moi khi dang nhap lai');
+  assert.strictEqual(daCapNhat[0], 'a');
+  assert.strictEqual(daCapNhat[1].accessToken, 'a2');
+  assert.strictEqual(daCapNhat[1].needsReauth, false);
+});
+
+test('auth:reauth cap nhat luon cac seed neu nguoi dung nhap moi', async () => {
+  const d = deps();
+  let daCapNhat = null;
+  d.accountStore.updateAccount = (id, patch) => { daCapNhat = patch; return { id }; };
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('auth:reauth', { accountId: 'a', sessionId: 's1', sharedSecret: 'ss-moi' });
+  assert.strictEqual(daCapNhat.sharedSecret, 'ss-moi');
+});
+
+test('auth:reauth khong xoa seed cu khi nguoi dung khong nhap gi', async () => {
+  const d = deps();
+  let daCapNhat = null;
+  d.accountStore.updateAccount = (id, patch) => { daCapNhat = patch; return { id }; };
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('auth:reauth', { accountId: 'a', sessionId: 's1' });
+  assert.ok(!('sharedSecret' in daCapNhat), 'khong duoc ghi de seed cu bang null');
+});
