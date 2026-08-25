@@ -286,3 +286,40 @@ Cả hai cần tài khoản thật và máy Windows.
 
 Ghim phiên bản chặt vì cả ba đều dựng lại giao thức từ quan sát chứ không phải SDK chính
 thức của Valve.
+
+## 15. Kết quả spike
+
+### Spike A — access_token đọc được thư viện: ĐÚNG
+
+Chạy ngày 2026-08-25 với tài khoản thật qua `scripts/thu-qr.js`:
+
+- Đăng nhập QR với `EAuthTokenPlatformType.WebBrowser` thành công.
+- `access_token` có `aud: ['web']`, hạn **24 giờ**.
+- `refresh_token` có `aud: ['web', 'renew', 'derive']`, hạn khoảng 7 tháng.
+- `GetOwnedGames` bằng `access_token`: HTTP 200, `x-eresult=1 (OK)`, **32 game**.
+
+Kết luận: không cần Web API Key, không cần Game Details Privacy = Public.
+
+### Phát hiện kèm theo: refresh token bị thu hồi khi đăng nhập lại
+
+Refresh token của lần đăng nhập trước đó vẫn còn hạn tới 2027 và đúng audience,
+nhưng mọi đường đổi sang access token đều trả `x-eresult=15 (AccessDenied)` — cả
+endpoint chính thức `GenerateAccessTokenForApp` lẫn `steam-session.refreshAccessToken()`.
+Nguyên nhân nhiều khả năng là Steam thu hồi phiên cũ khi có phiên web mới.
+
+Hệ quả cho thiết kế:
+
+1. Phải **giữ `access_token` nhận được lúc đăng nhập** thay vì vứt đi rồi xin lại —
+   bước xin lại là chỗ dễ hỏng nhất trong cả luồng.
+2. Đăng nhập lại tài khoản đó ở nơi khác sẽ làm token trong app chết. App phải xử lý
+   tử tế: đánh dấu `needsReauth` và mời đăng nhập lại, đúng như mục 8.2 mô tả.
+
+### Còn chưa biết
+
+`refreshAccessToken()` có hoạt động với một refresh token **chưa bị thu hồi** hay không.
+Điều này quyết định sau 24 giờ app tự gia hạn được, hay bắt người dùng quét lại mã QR.
+Chỉ biết được khi access token đầu tiên hết hạn.
+
+### Spike B — tự phê duyệt bằng identity_secret: CHƯA CHẠY
+
+Cần máy Windows.

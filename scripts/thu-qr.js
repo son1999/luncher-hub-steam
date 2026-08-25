@@ -68,6 +68,19 @@ async function thuDocThuVien(nhan, accessToken, steamId) {
 
   const so = await thuDocThuVien('access token vua nhan', session.accessToken, steamId);
 
+  // Cau hoi tiep theo: sau 24h app co tu gia han duoc khong, hay bat nguoi
+  // dung quet lai ma QR.
+  try {
+    await session.refreshAccessToken();
+    const so2 = await thuDocThuVien('access token sau khi gia han', session.accessToken, steamId);
+    console.log(so2 > 0
+      ? '\nGia han token: CHAY DUOC. App tu gia han moi 24h, khong phai quet lai.'
+      : '\nGia han token: doi duoc token nhung khong doc duoc thu vien.');
+  } catch (e) {
+    console.log(`\nGia han token: KHONG CHAY DUOC (${e.message}).`);
+    console.log('Nghia la moi 24h nguoi dung phai quet lai ma QR.');
+  }
+
   console.log('\n================ KET LUAN ================');
   if (so > 0) {
     console.log(`Access token doc duoc thu vien: ${so} game. Huong thiet ke dung.`);
