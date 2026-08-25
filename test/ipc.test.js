@@ -28,6 +28,7 @@ function deps(overrides) {
       submitGuard: async () => {},
       waitFor: async () => ({ refreshToken: 'r', accessToken: 'a', accountName: 'n', steamId64: '1' }),
       cancel: () => true,
+      layAccessToken: async (rt) => `access-tu-${rt}`,
     },
     library: { refreshLibrary: async () => ({ games: [], errors: [], accountStates: {} }) },
     switcher: { start: async () => ({ status: 'launching' }), confirm: () => {} },
@@ -112,4 +113,20 @@ test('auth:finish lay ten tai khoan lam nhan khi nguoi dung khong dat', async ()
   await ipc._goi('auth:finish', { sessionId: 's1' });
   assert.strictEqual(daThem.label, 'n');
   assert.strictEqual(daThem.refreshToken, 'r');
+});
+
+test('library:refresh doi refresh token sang access token truoc khi goi API', async () => {
+  const d = deps();
+  const tokenDaDung = [];
+  d.library = {
+    refreshLibrary: async (accounts, layToken) => {
+      for (const acc of accounts) tokenDaDung.push(await layToken(acc));
+      return { games: [], errors: [], accountStates: {} };
+    },
+  };
+  d.accountStore.getSecret = () => 'refresh-abc';
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('library:refresh');
+  assert.deepStrictEqual(tokenDaDung, ['access-tu-refresh-abc']);
 });

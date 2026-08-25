@@ -43,9 +43,9 @@ function registerIpc({ ipcMain, deps }) {
   dat('library:refresh', async () => {
     const accounts = accountStore.listAccounts();
     const kq = await library.refreshLibrary(accounts, async (acc) => {
-      const token = accountStore.getSecret(acc.id, 'refreshToken');
-      if (!token) throw new Error('Chua co token. Can dang nhap lai tai khoan nay.');
-      return token;
+      const refreshToken = accountStore.getSecret(acc.id, 'refreshToken');
+      if (!refreshToken) throw new Error('Chua co token. Can dang nhap lai tai khoan nay.');
+      return auth.layAccessToken(refreshToken);
     });
     cache.set(kq.games);
     for (const [id, trangThai] of Object.entries(kq.accountStates)) {

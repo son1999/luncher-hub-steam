@@ -17,6 +17,10 @@ class FakeSession extends EventEmitter {
     return { actionRequired: this.canGuard === true, validActions: [] };
   }
   async submitSteamGuardCode(code) { this.maDaNop = code; }
+  async refreshAccessToken() {
+    if (this.refreshToken === 'token-chet') throw new Error('refresh token het han');
+    this.accessToken = `access-tu-${this.refreshToken}`;
+  }
   async cancelLoginAttempt() { this.daHuy = true; }
   xacThucXong() {
     this.refreshToken = 'refresh-abc';
@@ -123,4 +127,21 @@ test('phien duoc don sau khi xac thuc xong', async () => {
 test('waitFor voi id khong ton tai bao loi ro rang', () => {
   const { auth } = setup();
   assert.throws(() => auth.waitFor('khong-co'), /khong con ton tai/);
+});
+
+test('doi refresh token lay access token moi', async () => {
+  const { auth } = setup();
+  const token = await auth.layAccessToken('refresh-abc');
+  assert.strictEqual(token, 'access-tu-refresh-abc');
+});
+
+test('refresh token chet thi bao loi chu khong tra token rong', async () => {
+  const { auth } = setup();
+  await assert.rejects(auth.layAccessToken('token-chet'), /het han/);
+});
+
+test('layAccessToken khong de lai phien treo trong bo nho', async () => {
+  const { auth } = setup();
+  await auth.layAccessToken('refresh-abc');
+  assert.strictEqual(auth.activeCount(), 0);
 });

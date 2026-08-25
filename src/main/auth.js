@@ -76,6 +76,16 @@ function createAuth({ createSession, totp, qr, now }) {
     return lay(sessionId).ketQua;
   }
 
+  // refresh_token va access_token la hai thu khac nhau: refresh_token chi
+  // dung de doi lay access_token, gui thang no vao Web API thi Steam tra 401.
+  // Phien o day song rat ngan nen khong dua vao phienDangMo.
+  async function layAccessToken(refreshToken) {
+    const session = createSession('WebBrowser');
+    session.refreshToken = refreshToken;
+    await session.refreshAccessToken();
+    return session.accessToken;
+  }
+
   function cancel(sessionId) {
     const ban = phienDangMo.get(sessionId);
     if (!ban) return false;
@@ -89,6 +99,7 @@ function createAuth({ createSession, totp, qr, now }) {
     beginCredentials,
     submitGuard,
     waitFor,
+    layAccessToken,
     cancel,
     activeCount: () => phienDangMo.size,
   };

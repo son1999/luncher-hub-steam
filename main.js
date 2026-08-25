@@ -68,8 +68,14 @@ app.whenReady().then(() => {
   registerIpc({
     ipcMain,
     deps: {
+      // Che do demo phai kin hoan toan: khong doc va cung khong ghi gi vao
+      // du lieu that, ke ca prefs.
       accountStore: demo
-        ? Object.assign({}, accountStore, { listAccounts: () => demo.accounts })
+        ? Object.assign({}, accountStore, {
+            listAccounts: () => demo.accounts,
+            getPrefs: () => demo.prefs,
+            setPrefs: (patch) => Object.assign(demo.prefs, patch),
+          })
         : accountStore,
       auth,
       library,
@@ -94,7 +100,8 @@ app.whenReady().then(() => {
           `document.querySelector(${JSON.stringify(process.env.HUB_SHOT_CLICK)}).click()`
         );
       }
-      await new Promise((r) => setTimeout(r, 4500)); // cho anh poster tai xong
+      const cho = Number(process.env.HUB_SHOT_DELAY || 4500);
+      await new Promise((r) => setTimeout(r, cho)); // cho anh poster tai xong
       const anh = await cuaSo.webContents.capturePage();
       require('node:fs').writeFileSync(process.env.HUB_SHOT, anh.toPNG());
       app.quit();
