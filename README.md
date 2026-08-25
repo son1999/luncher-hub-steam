@@ -1,6 +1,6 @@
-# Steam Multi-Account Hub (MVP)
+# Steam Multi-Account Hub
 
-App desktop (Electron) gộp thư viện game của nhiều tài khoản Steam làm một, bấm Play sẽ tự động switch sang tài khoản sở hữu game đó rồi mở game.
+App desktop (Electron) gộp thư viện game của nhiều tài khoản Steam làm một. Bấm Chơi thì app tự chuyển sang tài khoản sở hữu game đó rồi mở game.
 
 ## Chạy thử
 
@@ -9,32 +9,64 @@ npm install
 npm start
 ```
 
-> Yêu cầu chạy trên **Windows** — app thao tác trực tiếp registry `HKCU\Software\Valve\Steam` và tiến trình `steam.exe`, chưa hỗ trợ macOS/Linux.
+> Phần **chơi game chỉ chạy trên Windows** — app thao tác trực tiếp registry `HKCU\Software\Valve\Steam` và tiến trình `steam.exe`. Trên macOS và Linux, giao diện vẫn mở và xem được thư viện, nhưng bấm Chơi sẽ báo lỗi rõ ràng thay vì im lặng không làm gì.
 
-## Chuẩn bị dữ liệu cho mỗi tài khoản
+## Thêm tài khoản
 
-Với mỗi trong 10 account, bạn cần:
+Có hai đường, chọn cái nào cũng được:
 
-1. **SteamID64** — đăng nhập account đó trên trình duyệt, vào steamcommunity.com, xem link profile hoặc dùng steamid.io để tra ra dãy số 17 chữ số.
-2. **Web API Key** — đăng nhập account đó, vào `https://steamcommunity.com/dev/apikey`, đăng ký 1 key (miễn phí, domain điền `localhost` là được).
-3. **Game Details Privacy = Public** — vào Steam client → Profile → Edit Profile → Privacy Settings → "Game details" phải để **Public**, nếu không Web API sẽ không trả về danh sách game dù bạn có key đúng.
-4. Nếu account **chưa từng tick "Remember Password"** trong Steam client trên máy này, bạn cần nhập password khi thêm account trong app (được mã hoá bằng Electron `safeStorage`, dùng Windows DPAPI, không lưu plain text).
+**Quét mã QR.** App hiện mã, bạn mở Steam Mobile quét là xong. Cần app mobile đang đăng nhập chính tài khoản đó.
 
-## Cách hoạt động khi bấm Play
+**Tên tài khoản và mật khẩu.** Nhập ngay trong app. Nếu điền thêm `shared_secret`, app tự sinh mã Steam Guard và bạn không phải chạm vào điện thoại.
 
-1. App tắt `steam.exe` đang chạy.
-2. Set registry `AutoLoginUser` = username của account sở hữu game.
-3. Mở lại `steam.exe` (kèm `-login user pass` nếu chưa Remember Password).
-4. Nếu account có bật Steam Guard → app dừng lại, bạn nhập mã trong cửa sổ Steam, xong bấm "Đã đăng nhập xong" trong app.
-5. App gọi `steam://run/<appid>` để mở game.
+Cả hai đường đều tự lấy SteamID64 và tên tài khoản từ phiên đăng nhập, nên **không cần Web API Key, không cần tra SteamID64, và không cần đặt Game Details Privacy thành Public** như các bản trước. Thư viện để riêng tư vẫn đọc được, vì app dùng token của chính chủ tài khoản.
+
+## Cảnh báo bảo mật
+
+`shared_secret` và `identity_secret` là chìa khoá **vĩnh viễn** của lớp bảo vệ hai bước. Ai có chúng cùng mật khẩu là vào được tài khoản, và khác với token, chúng không tự hết hạn.
+
+App mã hoá mọi bí mật bằng `safeStorage` (DPAPI trên Windows) trước khi ghi xuống đĩa, và không bí mật nào rời khỏi tiến trình chính — giao diện chỉ nhận mã đã sinh, không bao giờ nhận seed. Dù vậy:
+
+- **Không sao chép file `steam-hub-data` cho bất kỳ ai.**
+- Không đồng bộ nó lên cloud, không đưa vào git.
+- Nếu nghi ngờ máy bị xâm nhập, gỡ và gắn lại Mobile Authenticator để đổi seed.
+
+Đây là công cụ cá nhân dùng cho tài khoản của chính bạn.
+
+## Cách hoạt động khi bấm Chơi
+
+Bốn bước, app hiện tiến trình từng bước:
+
+1. Tắt `steam.exe`.
+2. Ghi registry `AutoLoginUser` = tên tài khoản sở hữu game.
+3. Mở lại `steam.exe` (kèm `-login user pass` nếu cần).
+4. Gọi `steam://run/<appid>` để mở game.
+
+Steam Guard chỉ hỏi mã khi đăng nhập trên **máy chưa được uỷ quyền**. Sau lần đầu thành công của mỗi tài khoản trên máy đó, các lần chuyển sau thường vào thẳng.
 
 ## Giới hạn thật cần biết
 
-- **Không thể chạy song song 2 Steam session khác nhau** trên cùng máy — mỗi lần Play về bản chất là đăng xuất/đăng nhập lại Steam, mất khoảng 5–15 giây.
-- **Steam Guard không thể tự động 100%** nếu không dùng shared-secret của Mobile Authenticator (kỹ thuật TOTP) — điều này khả thi nhưng rủi ro bảo mật cao hơn nên MVP này chưa làm, để bạn tự cân nhắc.
-- Đường dẫn Steam mặc định trong code là `C:\Program Files (x86)\Steam\steam.exe` — nếu bạn cài chỗ khác, sửa hàm `findSteamExe()` trong `main.js`.
-- Đây là công cụ cá nhân dùng cho tài khoản của chính bạn; việc tự động hoá đăng nhập không vi phạm gì nếu chỉ dùng nội bộ, nhưng đừng chia sẻ file dữ liệu (`steam-hub-data`) chứa mật khẩu đã mã hoá cho người khác vì nó được mã hoá theo máy/user Windows hiện tại.
+- **Không thể chạy song song hai phiên Steam khác nhau** trên cùng một máy. Mỗi lần bấm Chơi về bản chất là đăng xuất rồi đăng nhập lại, mất khoảng 5 đến 15 giây.
+- Token đăng nhập có hạn khoảng 200 ngày. Hết hạn thì thẻ tài khoản hiện nút đăng nhập lại.
+- Đường dẫn Steam mặc định là `C:\Program Files (x86)\Steam\steam.exe`. Cài chỗ khác thì sửa `steamExePath` trong `main.js`.
+- `steam-session` và `steam-totp` dựng lại giao thức Steam từ quan sát chứ không phải SDK chính thức của Valve, nên có thể hỏng khi Valve đổi giao thức. Phiên bản được ghim chặt vì lý do đó.
+
+## Cờ dành cho phát triển
+
+```bash
+HUB_DEMO=1 npm start                          # nap du lieu gia, khong ghi vao store that
+HUB_SHOT=/tmp/anh.png npm start               # chup cua so roi thoat
+HUB_SHOT_CLICK="#nutThemAcc" ...              # bam mot nut truoc khi chup
+```
+
+## Kiểm thử
+
+```bash
+npm test
+```
+
+Kiểm thử phủ phần logic thuần tuý: gộp thư viện, lọc, sắp xếp, ghim, mã hoá bí mật, kho tài khoản, lớp bọc `steam-session`, đọc thư viện, chuyển tài khoản và hợp đồng IPC. Phần cần tài khoản Steam thật hoặc máy Windows thì kiểm bằng tay.
 
 ## Đề xuất thay thế nhẹ nhàng hơn
 
-Nếu 10 account thực ra là để **chia sẻ game cho nhau chơi**, Steam có tính năng chính thức **Family Sharing** (tối đa 5 máy được uỷ quyền chơi thư viện của 1 account) — có thể giải quyết bài toán gốc mà không cần switch liên tục.
+Nếu nhiều tài khoản thực ra là để **chia sẻ game cho nhau chơi**, Steam có tính năng chính thức **Family Sharing** — có thể giải quyết bài toán gốc mà không cần chuyển tài khoản liên tục.
