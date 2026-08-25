@@ -197,6 +197,7 @@ người dùng không phải làm gì.
     auth:qr:cancel(sessionId)     -> true
     auth:credentials(payload)     -> { status: 'ok'|'needs_guard'|'error', ... }
     auth:guard:submit(sessionId, code) -> { status }
+    auth:finish(payload)          -> account (cho phien xac thuc xong roi luu)
     auth:reauth(accountId)        -> như trên, gắn vào tài khoản có sẵn
     library:refresh               -> { games, errors, accountStates }
     library:cached                -> games

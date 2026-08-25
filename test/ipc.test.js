@@ -1,0 +1,115 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { registerIpc } = require('../src/main/ipc.js');
+
+function fakeIpcMain() {
+  const handlers = new Map();
+  return {
+    handle: (ten, fn) => handlers.set(ten, fn),
+    _goi: (ten, payload) => handlers.get(ten)(null, payload),
+    _co: (ten) => handlers.has(ten),
+  };
+}
+
+function deps(overrides) {
+  return Object.assign({
+    accountStore: {
+      listAccounts: () => [{ id: 'a', label: 'A', steamId64: '1', accountName: 'a' }],
+      removeAccount: () => true,
+      updateAccount: () => ({ id: 'a', label: 'Moi' }),
+      addAccount: (d) => ({ id: 'moi', label: d.label }),
+      getSecret: () => 'bi-mat',
+      getPrefs: () => ({ pinned: [], sort: 'name', activeFilter: null }),
+      setPrefs: (p) => Object.assign({ pinned: [], sort: 'name', activeFilter: null }, p),
+    },
+    auth: {
+      beginQr: async () => ({ sessionId: 's1', qrUrl: 'u', expiresAt: 0 }),
+      beginCredentials: async () => ({ sessionId: 's1', status: 'pending' }),
+      submitGuard: async () => {},
+      waitFor: async () => ({ refreshToken: 'r', accessToken: 'a', accountName: 'n', steamId64: '1' }),
+      cancel: () => true,
+    },
+    library: { refreshLibrary: async () => ({ games: [], errors: [], accountStates: {} }) },
+    switcher: { start: async () => ({ status: 'launching' }), confirm: () => {} },
+    cache: { get: () => [], set: () => {} },
+    send: () => {},
+  }, overrides);
+}
+
+const KENH_BAT_BUOC = [
+  'accounts:list', 'accounts:remove', 'accounts:update',
+  'auth:qr:begin', 'auth:qr:cancel', 'auth:credentials', 'auth:guard:submit',
+  'auth:finish', 'auth:reauth',
+  'library:refresh', 'library:cached',
+  'prefs:get', 'prefs:set',
+  'switch:start', 'switch:confirm',
+];
+
+test('dang ky du moi kenh trong hop dong IPC cua spec', () => {
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: deps() });
+  for (const ten of KENH_BAT_BUOC) {
+    assert.ok(ipc._co(ten), `thieu kenh ${ten}`);
+  }
+});
+
+test('accounts:list khong bao gio tra ra truong bi mat', async () => {
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: deps() });
+  const kq = await ipc._goi('accounts:list');
+  const xau = JSON.stringify(kq);
+  assert.ok(!xau.includes('bi-mat'));
+  assert.ok(!xau.includes('enc'));
+});
+
+test('switch:start bao loi ro khi tai khoan khong ton tai', async () => {
+  const d = deps();
+  d.accountStore.listAccounts = () => [];
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await assert.rejects(
+    ipc._goi('switch:start', { accountId: 'khong-co', appid: 620 }),
+    /khong tim thay/i
+  );
+});
+
+test('library:refresh ghi ket qua vao cache', async () => {
+  const ipc = fakeIpcMain();
+  let daGhi = null;
+  registerIpc({ ipcMain: ipc, deps: deps({ cache: { get: () => [], set: (v) => { daGhi = v; } } }) });
+  await ipc._goi('library:refresh');
+  assert.deepStrictEqual(daGhi, []);
+});
+
+test('library:refresh danh dau needsReauth cho tai khoan token chet', async () => {
+  const d = deps();
+  const daCapNhat = [];
+  d.library = { refreshLibrary: async () => ({ games: [], errors: [], accountStates: { a: 'needs_reauth' } }) };
+  d.accountStore.updateAccount = (id, patch) => { daCapNhat.push([id, patch]); return null; };
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('library:refresh');
+  assert.deepStrictEqual(daCapNhat, [['a', { needsReauth: true }]]);
+});
+
+test('switch:start truyen mat khau giai ma xuong switcher', async () => {
+  const d = deps();
+  let daNhan = null;
+  d.switcher = { start: async (payload) => { daNhan = payload; return { status: 'launching' }; }, confirm: () => {} };
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('switch:start', { accountId: 'a', appid: 620 });
+  assert.strictEqual(daNhan.password, 'bi-mat');
+  assert.strictEqual(daNhan.appid, 620);
+});
+
+test('auth:finish lay ten tai khoan lam nhan khi nguoi dung khong dat', async () => {
+  const d = deps();
+  let daThem = null;
+  d.accountStore.addAccount = (data) => { daThem = data; return { id: 'moi' }; };
+  const ipc = fakeIpcMain();
+  registerIpc({ ipcMain: ipc, deps: d });
+  await ipc._goi('auth:finish', { sessionId: 's1' });
+  assert.strictEqual(daThem.label, 'n');
+  assert.strictEqual(daThem.refreshToken, 'r');
+});
