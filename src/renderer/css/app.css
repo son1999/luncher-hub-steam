@@ -19,7 +19,9 @@ button { font-family: inherit; }
 .vo {
   display: grid;
   grid-template-columns: 248px 1fr;
+  grid-template-rows: 100vh;
   height: 100vh;
+  overflow: hidden;
 }
 
 /* ---------- Canh trai ---------- */
@@ -57,6 +59,10 @@ button { font-family: inherit; }
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* Grid item mac dinh la min-height:auto nen no phinh theo noi dung thay vi
+     co lai bang chieu cao cua so, lam overflow-y ben trong khong bao gio
+     kich hoat. */
+  min-height: 0;
 }
 
 .thanh-tren {

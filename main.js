@@ -100,6 +100,10 @@ app.whenReady().then(() => {
           `document.querySelector(${JSON.stringify(process.env.HUB_SHOT_CLICK)}).click()`
         );
       }
+      if (process.env.HUB_SHOT_EVAL) {
+        const kq = await cuaSo.webContents.executeJavaScript(process.env.HUB_SHOT_EVAL);
+        console.log('[HUB_SHOT_EVAL]', kq);
+      }
       const cho = Number(process.env.HUB_SHOT_DELAY || 4500);
       await new Promise((r) => setTimeout(r, cho)); // cho anh poster tai xong
       const anh = await cuaSo.webContents.capturePage();
