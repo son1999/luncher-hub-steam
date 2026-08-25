@@ -1,0 +1,35 @@
+:root {
+  /* Nen gan don sac: poster art la nguon mau duy nhat tren man hinh. */
+  --nen: #0b0c0e;
+  --nen-noi: #131519;
+  --nen-cao: #1b1e24;
+  --vien: #262a31;
+  --vien-sang: #363c45;
+
+  --chu: #eceff3;
+  --chu-mo: #8b939f;
+  --chu-rat-mo: #5d646e;
+
+  --nhan-manh: #ffffff;
+  --nhan-manh-chu: #0b0c0e;
+
+  /* Mau chi xuat hien khi mang nghia. */
+  --canh-bao: #e0a340;
+  --loi: #e05c48;
+
+  /* Dai so huu ben canh poster: mot sac do cho moi tai khoan, do bao hoa
+     thap de khong canh tranh voi anh game. */
+  --acc-1: hsl(205 28% 58%);
+  --acc-2: hsl(150 24% 54%);
+  --acc-3: hsl(38 32% 58%);
+  --acc-4: hsl(280 22% 60%);
+  --acc-5: hsl(0 26% 60%);
+  --acc-6: hsl(180 22% 54%);
+
+  --ban-kinh: 10px;
+  --ban-kinh-lon: 14px;
+
+  /* Font he thong: khong tai tu mang, khong chan render lan dau. */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-so: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+}

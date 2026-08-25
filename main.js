@@ -45,6 +45,9 @@ app.whenReady().then(() => {
   const secrets = createSecrets(safeStorage);
   const accountStore = createAccountStore({ store, secrets });
 
+  // Co dev: nap du lieu gia de xem giao dien ma khong can tai khoan that.
+  const demo = process.env.HUB_DEMO === '1' ? require('./src/main/demo-data.js').demoData() : null;
+
   const auth = createAuth({
     createSession: (platform) => new LoginSession(EAuthTokenPlatformType[platform]),
     totp: SteamTotp,
@@ -63,19 +66,31 @@ app.whenReady().then(() => {
   registerIpc({
     ipcMain,
     deps: {
-      accountStore,
+      accountStore: demo
+        ? Object.assign({}, accountStore, { listAccounts: () => demo.accounts })
+        : accountStore,
       auth,
       library,
       switcher,
       cache: {
-        get: () => store.get('libraryCache', []),
-        set: (v) => store.set('libraryCache', v),
+        get: () => (demo ? demo.games : store.get('libraryCache', [])),
+        set: (v) => { if (!demo) store.set('libraryCache', v); },
       },
       send: (kenh, payload) => cuaSo && cuaSo.webContents.send(kenh, payload),
     },
   });
 
   taoCuaSo();
+
+  // Co dev: chup cua so roi thoat, dung de kiem chung giao dien.
+  if (process.env.HUB_SHOT) {
+    cuaSo.webContents.once('did-finish-load', async () => {
+      await new Promise((r) => setTimeout(r, 2500)); // cho anh poster tai xong
+      const anh = await cuaSo.webContents.capturePage();
+      require('node:fs').writeFileSync(process.env.HUB_SHOT, anh.toPNG());
+      app.quit();
+    });
+  }
 });
 
 app.on('window-all-closed', () => {

@@ -2,80 +2,40 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.cloudflare.steamstatic.com https://media.steampowered.com https://avatars.steamstatic.com; connect-src 'none'" />
 <title>Steam Multi-Account Hub</title>
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
-
-  <div class="app-shell">
-
-    <aside class="rack">
-      <div class="rack-header">
-        <span class="rack-title">PATCH&nbsp;PANEL</span>
-        <span class="rack-sub">tài khoản đã nạp</span>
-      </div>
-
-      <div id="accountList" class="rack-slots"></div>
-
-      <button id="addAccountBtn" class="rack-add">+ Nạp tài khoản</button>
-
-      <div class="rack-footer">
-        <button id="refreshBtn" class="btn-ghost">↻ Đồng bộ thư viện</button>
-      </div>
+  <div class="vo">
+    <aside class="canh">
+      <div class="canh-tieu-de">Tài khoản</div>
+      <div id="danhSachAcc" class="canh-danh-sach"></div>
+      <button id="nutThemAcc" class="nut">+ Thêm tài khoản</button>
+      <button id="nutDongBo" class="nut">↻ Đồng bộ thư viện</button>
     </aside>
 
-    <main class="board">
-      <header class="board-header">
-        <div>
-          <h1>THƯ VIỆN GỘP</h1>
-          <p id="statusLine" class="status-line">Chưa đồng bộ. Nạp tài khoản rồi bấm “Đồng bộ thư viện”.</p>
-        </div>
-        <input id="searchBox" type="text" placeholder="Tìm game…" class="search-box" />
-      </header>
-
-      <div id="gameGrid" class="game-grid"></div>
+    <main class="chinh">
+      <div class="thanh-tren">
+        <input id="oTim" class="o-tim" type="text" placeholder="Tìm game…" />
+        <button id="nutSapXep" class="nut">Sắp theo tên</button>
+        <span id="dongTrangThai" class="dong-trang-thai"></span>
+      </div>
+      <div class="vung-cuon">
+        <div id="luoiGame" class="luoi-game"></div>
+      </div>
     </main>
   </div>
 
-  <!-- Add account modal -->
-  <div id="addAccountModal" class="modal-overlay hidden">
-    <div class="modal">
-      <h2>Nạp tài khoản Steam</h2>
-      <form id="addAccountForm">
-        <label>Tên gợi nhớ<input name="label" required placeholder="VD: Acc chính" /></label>
-        <label>Username Steam<input name="username" required /></label>
-        <label>Mật khẩu (để trống nếu đã bật "Remember Password" trong Steam)
-          <input name="password" type="password" />
-        </label>
-        <label>SteamID64<input name="steamId64" required placeholder="765611980xxxxxxxx" /></label>
-        <label>Web API Key
-          <input name="apiKey" required placeholder="lấy tại steamcommunity.com/dev/apikey" />
-        </label>
-        <label class="checkbox-row">
-          <input name="hasGuard" type="checkbox" /> Tài khoản này có bật Steam Guard
-        </label>
-        <label class="checkbox-row">
-          <input name="rememberPassword" type="checkbox" /> Đã tick "Remember Password" trong Steam client
-        </label>
-        <div class="modal-actions">
-          <button type="button" id="cancelAddAccount" class="btn-ghost">Huỷ</button>
-          <button type="submit" class="btn-primary">Lưu</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <div id="lopPhu" class="lop-phu an"></div>
 
-  <!-- Guard wait modal -->
-  <div id="guardModal" class="modal-overlay hidden">
-    <div class="modal">
-      <h2>Đang chuyển tài khoản…</h2>
-      <p id="guardText">Steam đang mở, tài khoản này có bật Steam Guard — nhập mã xác thực trong cửa sổ Steam vừa bật lên, sau đó bấm nút bên dưới để tiếp tục mở game.</p>
-      <div class="modal-actions">
-        <button id="guardDoneBtn" class="btn-primary">Đã đăng nhập xong, mở game</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="renderer.js"></script>
+  <script src="../shared/game-art.js"></script>
+  <script src="../shared/library-merge.js"></script>
+  <script src="../shared/library-view.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,127 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--nen);
+  color: var(--chu);
+  font-family: var(--font);
+  font-size: 14px;
+  overflow: hidden;
+}
+
+button { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--nhan-manh);
+  outline-offset: 2px;
+}
+
+.vo {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  height: 100vh;
+}
+
+/* ---------- Canh trai ---------- */
+
+.canh {
+  background: var(--nen-noi);
+  border-right: 1px solid var(--vien);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  gap: 10px;
+  min-height: 0;
+}
+
+.canh-tieu-de {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--chu-rat-mo);
+  padding: 0 4px;
+}
+
+.canh-danh-sach {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+/* ---------- Vung chinh ---------- */
+
+.chinh {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.thanh-tren {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--vien);
+}
+
+.o-tim {
+  flex: 1;
+  max-width: 300px;
+  background: var(--nen-cao);
+  border: 1px solid var(--vien);
+  border-radius: var(--ban-kinh);
+  padding: 9px 12px;
+  color: var(--chu);
+  font-family: var(--font);
+  font-size: 13px;
+}
+.o-tim:focus { outline: none; border-color: var(--vien-sang); }
+.o-tim::placeholder { color: var(--chu-rat-mo); }
+
+.dong-trang-thai {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--chu-rat-mo);
+  font-variant-numeric: tabular-nums;
+}
+
+.vung-cuon {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  min-height: 0;
+}
+
+/* ---------- Nut ---------- */
+
+.nut {
+  background: var(--nen-cao);
+  border: 1px solid var(--vien);
+  color: var(--chu-mo);
+  border-radius: var(--ban-kinh);
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+.nut:hover { color: var(--chu); border-color: var(--vien-sang); }
+
+.nut-chinh {
+  background: var(--nhan-manh);
+  color: var(--nhan-manh-chu);
+  border: none;
+  border-radius: var(--ban-kinh);
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nut-chinh:hover { background: #e6e9ed; }
+.nut-chinh:disabled { background: var(--vien-sang); color: var(--chu-rat-mo); cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
