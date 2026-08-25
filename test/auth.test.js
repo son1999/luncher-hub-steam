@@ -32,6 +32,7 @@ function setup() {
   const auth = createAuth({
     createSession: () => { const s = new FakeSession(); daTao.push(s); return s; },
     totp: { generateAuthCode: (secret) => `MA-${secret}` },
+    qr: { toDataURL: async (text) => `data:image/png;base64,QR(${text})` },
   });
   return { auth, daTao };
 }
@@ -41,6 +42,12 @@ test('beginQr tra ve url thach thuc de ve ma', async () => {
   const kq = await auth.beginQr();
   assert.strictEqual(kq.qrUrl, 'https://s.team/q/1/123');
   assert.ok(kq.sessionId);
+});
+
+test('beginQr ve san anh QR o tien trinh chinh', async () => {
+  const { auth } = setup();
+  const kq = await auth.beginQr();
+  assert.strictEqual(kq.qrDataUrl, 'data:image/png;base64,QR(https://s.team/q/1/123)');
 });
 
 test('waitFor tra ve token sau khi phien xac thuc xong', async () => {

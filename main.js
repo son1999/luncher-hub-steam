@@ -4,6 +4,7 @@ const path = require('node:path');
 const Store = require('electron-store');
 const SteamTotp = require('steam-totp');
 const { LoginSession, EAuthTokenPlatformType } = require('steam-session');
+const QRCode = require('qrcode');
 
 const { createSecrets } = require('./src/main/secrets.js');
 const { createAccountStore } = require('./src/main/store.js');
@@ -51,6 +52,7 @@ app.whenReady().then(() => {
   const auth = createAuth({
     createSession: (platform) => new LoginSession(EAuthTokenPlatformType[platform]),
     totp: SteamTotp,
+    qr: { toDataURL: (text) => QRCode.toDataURL(text, { width: 260, margin: 1 }) },
   });
 
   const library = createLibrary({ fetchImpl: fetch });
@@ -85,6 +87,13 @@ app.whenReady().then(() => {
   // Co dev: chup cua so roi thoat, dung de kiem chung giao dien.
   if (process.env.HUB_SHOT) {
     cuaSo.webContents.once('did-finish-load', async () => {
+      // Co dev phu: bam mot nut truoc khi chup, de chup duoc cac man hinh
+      // chi mo ra sau tuong tac.
+      if (process.env.HUB_SHOT_CLICK) {
+        await cuaSo.webContents.executeJavaScript(
+          `document.querySelector(${JSON.stringify(process.env.HUB_SHOT_CLICK)}).click()`
+        );
+      }
       await new Promise((r) => setTimeout(r, 4500)); // cho anh poster tai xong
       const anh = await cuaSo.webContents.capturePage();
       require('node:fs').writeFileSync(process.env.HUB_SHOT, anh.toPNG());

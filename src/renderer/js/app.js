@@ -105,8 +105,17 @@
     });
   }
 
-  // Task 14 noi man hinh dang nhap lai vao day.
-  function onDangNhapLai() {}
+  document.getElementById('nutThemAcc').addEventListener('click', () => {
+    App.authView.mo(lopPhu, { onXong: taiLaiTaiKhoan });
+  });
+
+  function onDangNhapLai(acc) {
+    App.authView.mo(lopPhu, { onXong: taiLaiTaiKhoan, account: acc });
+  }
+
+  async function taiLaiTaiKhoan() {
+    datState({ accounts: await window.hub.accounts.list() });
+  }
 
   async function doiGhim(appid) {
     const dang = App.state.prefs.pinned;

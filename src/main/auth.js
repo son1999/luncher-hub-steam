@@ -1,7 +1,7 @@
 // Moi loi goi steam-session nam trong file nay. Thu vien do dung lai giao
 // thuc tu quan sat chu khong phai SDK chinh thuc, nen khoanh vung de khi no
 // hong thi chi mot cho phai sua.
-function createAuth({ createSession, totp, now }) {
+function createAuth({ createSession, totp, qr, now }) {
   const dongHo = now || (() => Date.now());
   const phienDangMo = new Map();
 
@@ -45,7 +45,15 @@ function createAuth({ createSession, totp, now }) {
     const session = createSession('WebBrowser');
     const sessionId = moiPhien(session);
     const kq = await session.startWithQR();
-    return { sessionId, qrUrl: kq.qrChallengeUrl, expiresAt: dongHo() + 2 * 60 * 1000 };
+    // Ve ma ngay o tien trinh chinh roi gui anh sang; renderer khong can
+    // thu vien QR nao, va CSP van chan duoc script tu xa.
+    const qrDataUrl = await qr.toDataURL(kq.qrChallengeUrl);
+    return {
+      sessionId,
+      qrUrl: kq.qrChallengeUrl,
+      qrDataUrl,
+      expiresAt: dongHo() + 2 * 60 * 1000,
+    };
   }
 
   async function beginCredentials({ accountName, password, sharedSecret }) {
