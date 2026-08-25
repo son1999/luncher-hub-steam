@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<title>Steam Multi-Account Hub</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="rack">
+      <div class="rack-header">
+        <span class="rack-title">PATCH&nbsp;PANEL</span>
+        <span class="rack-sub">tài khoản đã nạp</span>
+      </div>
+
+      <div id="accountList" class="rack-slots"></div>
+
+      <button id="addAccountBtn" class="rack-add">+ Nạp tài khoản</button>
+
+      <div class="rack-footer">
+        <button id="refreshBtn" class="btn-ghost">↻ Đồng bộ thư viện</button>
+      </div>
+    </aside>
+
+    <main class="board">
+      <header class="board-header">
+        <div>
+          <h1>THƯ VIỆN GỘP</h1>
+          <p id="statusLine" class="status-line">Chưa đồng bộ. Nạp tài khoản rồi bấm “Đồng bộ thư viện”.</p>
+        </div>
+        <input id="searchBox" type="text" placeholder="Tìm game…" class="search-box" />
+      </header>
+
+      <div id="gameGrid" class="game-grid"></div>
+    </main>
+  </div>
+
+  <!-- Add account modal -->
+  <div id="addAccountModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Nạp tài khoản Steam</h2>
+      <form id="addAccountForm">
+        <label>Tên gợi nhớ<input name="label" required placeholder="VD: Acc chính" /></label>
+        <label>Username Steam<input name="username" required /></label>
+        <label>Mật khẩu (để trống nếu đã bật "Remember Password" trong Steam)
+          <input name="password" type="password" />
+        </label>
+        <label>SteamID64<input name="steamId64" required placeholder="765611980xxxxxxxx" /></label>
+        <label>Web API Key
+          <input name="apiKey" required placeholder="lấy tại steamcommunity.com/dev/apikey" />
+        </label>
+        <label class="checkbox-row">
+          <input name="hasGuard" type="checkbox" /> Tài khoản này có bật Steam Guard
+        </label>
+        <label class="checkbox-row">
+          <input name="rememberPassword" type="checkbox" /> Đã tick "Remember Password" trong Steam client
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancelAddAccount" class="btn-ghost">Huỷ</button>
+          <button type="submit" class="btn-primary">Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Guard wait modal -->
+  <div id="guardModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Đang chuyển tài khoản…</h2>
+      <p id="guardText">Steam đang mở, tài khoản này có bật Steam Guard — nhập mã xác thực trong cửa sổ Steam vừa bật lên, sau đó bấm nút bên dưới để tiếp tục mở game.</p>
+      <div class="modal-actions">
+        <button id="guardDoneBtn" class="btn-primary">Đã đăng nhập xong, mở game</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

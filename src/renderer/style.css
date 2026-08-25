@@ -1,0 +1,291 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #0f1216;
+  --panel: #171b21;
+  --panel-raised: #1e232b;
+  --border: #2a313b;
+  --text: #e7ebef;
+  --text-dim: #8a94a3;
+  --amber: #ffb454;
+  --amber-dim: #7a5a2c;
+  --cyan: #5ec8d8;
+  --danger: #e5654f;
+  --radius: 10px;
+  font-family: 'Inter', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  height: 100vh;
+}
+
+/* ---------- Rack / patch panel sidebar ---------- */
+.rack {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+}
+
+.rack-header { margin-bottom: 14px; }
+.rack-title {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--amber);
+}
+.rack-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.rack-slots {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slot {
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  position: relative;
+}
+.slot-label {
+  font-weight: 600;
+  font-size: 13px;
+}
+.slot-username {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.slot-led {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+}
+.slot-led.guard { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+.slot-remove {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--danger);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.rack-add {
+  margin-top: 10px;
+  background: var(--panel-raised);
+  border: 1px dashed var(--border);
+  color: var(--text-dim);
+  border-radius: var(--radius);
+  padding: 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.rack-add:hover { color: var(--text); border-color: var(--amber); }
+
+.rack-footer { margin-top: 12px; }
+
+/* ---------- Main board ---------- */
+.board {
+  padding: 24px 28px;
+  overflow-y: auto;
+}
+
+.board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 20px;
+  gap: 20px;
+}
+
+.board-header h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  letter-spacing: 3px;
+  margin: 0;
+  color: var(--text);
+}
+
+.status-line {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.search-box {
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 9px 14px;
+  color: var(--text);
+  width: 240px;
+  font-size: 13px;
+}
+.search-box:focus { outline: none; border-color: var(--amber); }
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.game-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-cover {
+  width: 100%;
+  height: 90px;
+  background: var(--panel-raised) center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.game-body { padding: 10px 12px 12px; }
+
+.game-name {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  line-height: 1.3;
+  min-height: 34px;
+}
+
+.game-leds {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.game-leds .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.play-btn {
+  width: 100%;
+  background: var(--amber);
+  color: #201406;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 0;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.play-btn:hover { filter: brightness(1.08); }
+.play-btn:disabled { background: var(--border); color: var(--text-dim); cursor: not-allowed; }
+
+/* ---------- Modals ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 10, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.hidden { display: none; }
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 26px;
+  width: 380px;
+}
+.modal h2 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  margin: 0 0 16px;
+}
+.modal p { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+.modal form label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+.modal form input[type="text"],
+.modal form input[type="password"],
+.modal form input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 13px;
+}
+.checkbox-row { display: flex; align-items: center; gap: 8px; }
+.checkbox-row input { width: auto; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-primary {
+  background: var(--amber);
+  color: #201406;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 6px;
+  padding: 9px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--amber); }

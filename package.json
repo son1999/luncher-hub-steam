@@ -1,0 +1,27 @@
+{
+  "name": "steam-multi-account-hub",
+  "version": "1.0.0",
+  "description": "Desktop CMS de quan ly nhieu tai khoan Steam va thu vien game gop chung, tu dong switch account khi bam Play.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "electron-store": "^8.2.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.local.steammultiaccounthub",
+    "productName": "Steam Multi-Account Hub",
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
