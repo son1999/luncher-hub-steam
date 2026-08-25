@@ -1,0 +1,89 @@
+// Moi loi goi steam-session nam trong file nay. Thu vien do dung lai giao
+// thuc tu quan sat chu khong phai SDK chinh thuc, nen khoanh vung de khi no
+// hong thi chi mot cho phai sua.
+function createAuth({ createSession, totp, now }) {
+  const dongHo = now || (() => Date.now());
+  const phienDangMo = new Map();
+
+  function moiPhien(session) {
+    const id = `s${dongHo()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    const ketQua = new Promise((resolve, reject) => {
+      session.on('authenticated', () => {
+        resolve({
+          refreshToken: session.refreshToken,
+          accessToken: session.accessToken,
+          accountName: session.accountName,
+          steamId64: session.steamID.getSteamID64(),
+        });
+        phienDangMo.delete(id);
+      });
+      session.on('error', (e) => {
+        reject(e);
+        phienDangMo.delete(id);
+      });
+      session.on('timeout', () => {
+        reject(new Error('Phien dang nhap het gio cho. Thu lai.'));
+        phienDangMo.delete(id);
+      });
+    });
+
+    // Khong de promise bi tu choi ma khong ai bat -> canh bao cua Node.
+    ketQua.catch(() => {});
+
+    phienDangMo.set(id, { session, ketQua });
+    return id;
+  }
+
+  function lay(sessionId) {
+    const ban = phienDangMo.get(sessionId);
+    if (!ban) throw new Error('Phien dang nhap khong con ton tai.');
+    return ban;
+  }
+
+  async function beginQr() {
+    const session = createSession('WebBrowser');
+    const sessionId = moiPhien(session);
+    const kq = await session.startWithQR();
+    return { sessionId, qrUrl: kq.qrChallengeUrl, expiresAt: dongHo() + 2 * 60 * 1000 };
+  }
+
+  async function beginCredentials({ accountName, password, sharedSecret }) {
+    const session = createSession('WebBrowser');
+    const sessionId = moiPhien(session);
+    const kq = await session.startWithCredentials({
+      accountName,
+      password,
+      // Chi sinh ma khi that su co seed. Khong bao gio bia ma.
+      steamGuardCode: sharedSecret ? totp.generateAuthCode(sharedSecret) : undefined,
+    });
+    return { sessionId, status: kq && kq.actionRequired ? 'needs_guard' : 'pending' };
+  }
+
+  async function submitGuard(sessionId, code) {
+    await lay(sessionId).session.submitSteamGuardCode(code);
+  }
+
+  function waitFor(sessionId) {
+    return lay(sessionId).ketQua;
+  }
+
+  function cancel(sessionId) {
+    const ban = phienDangMo.get(sessionId);
+    if (!ban) return false;
+    phienDangMo.delete(sessionId);
+    Promise.resolve(ban.session.cancelLoginAttempt()).catch(() => {});
+    return true;
+  }
+
+  return {
+    beginQr,
+    beginCredentials,
+    submitGuard,
+    waitFor,
+    cancel,
+    activeCount: () => phienDangMo.size,
+  };
+}
+
+module.exports = { createAuth };
