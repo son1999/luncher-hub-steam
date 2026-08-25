@@ -10,6 +10,26 @@ const { LoginSession, EAuthTokenPlatformType } = require('steam-session');
 // tiep thi ten la "Electron" nen khong mo duoc du lieu do app that ghi ra.
 app.setName('steam-multi-account-hub');
 
+// Steam bao loi qua header x-eresult chu khong phai trong body. HTTP 200 kem
+// body rong gan nhu luon co nghia la co loi o day.
+const ERESULT = {
+  1: 'OK', 2: 'Fail', 3: 'NoConnection', 5: 'InvalidPassword',
+  6: 'LoggedInElsewhere', 8: 'InvalidParam', 9: 'FileNotFound', 10: 'Busy',
+  11: 'InvalidState', 15: 'AccessDenied', 16: 'Timeout', 18: 'DataCorruption',
+  20: 'ServiceUnavailable', 25: 'LimitExceeded', 26: 'Revoked', 27: 'Expired',
+  28: 'AlreadyRedeemed', 41: 'PasswordUnset', 42: 'ExternalAccountUnlinked',
+  63: 'AccountNotVerified', 65: 'RateLimitExceeded', 84: 'RateLimitExceeded',
+  85: 'AccountLoginDeniedNeedTwoFactor', 88: 'TwoFactorCodeMismatch',
+  92: 'AccountLoginDeniedThrottle', 93: 'AccountLoginDeniedNeedTwoFactor',
+};
+
+function xemLoi(res) {
+  const er = res.headers.get('x-eresult');
+  const msg = res.headers.get('x-error_message');
+  if (!er && !msg) return '(khong co header loi)';
+  return `x-eresult=${er} (${ERESULT[er] || 'khong ro'})${msg ? ` — ${msg}` : ''}`;
+}
+
 function xemJwt(token) {
   try {
     const phan = token.split('.');
@@ -59,7 +79,7 @@ app.whenReady().then(async () => {
         { method: 'POST', body }
       );
       const text = await res.text();
-      console.log(`\n[GenerateAccessTokenForApp] HTTP ${res.status}`);
+      console.log(`\n[GenerateAccessTokenForApp] HTTP ${res.status} — ${xemLoi(res)}`);
       let accessToken = null;
       try {
         accessToken = JSON.parse(text).response.access_token;
@@ -95,7 +115,7 @@ app.whenReady().then(async () => {
           { method: 'POST', body: new URLSearchParams(tham) }
         );
         const t = await r.text();
-        console.log(`[GenerateAccessTokenForApp ${ten}] HTTP ${r.status} — ${JSON.stringify(t.slice(0, 200))}`);
+        console.log(`[GenerateAccessTokenForApp ${ten}] HTTP ${r.status} — ${xemLoi(r)}`);
       } catch (e) {
         console.log(`[GenerateAccessTokenForApp ${ten}] LOI:`, e.message);
       }
@@ -107,7 +127,7 @@ app.whenReady().then(async () => {
         'https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/' +
         `?access_token=${encodeURIComponent(refreshToken)}&steamid=${acc.steamId64}`;
       const r = await fetch(url);
-      console.log(`\n[gui thang refresh token] HTTP ${r.status} (mong doi 401)`);
+      console.log(`\n[gui thang refresh token] HTTP ${r.status} — ${xemLoi(r)}`);
     } catch (e) {
       console.log('[gui thang refresh token] LOI:', e.message);
     }
