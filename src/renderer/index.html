@@ -3,30 +3,64 @@
 <head>
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.cloudflare.steamstatic.com https://media.steampowered.com https://avatars.steamstatic.com; connect-src 'none'" />
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cdn.cloudflare.steamstatic.com https://media.steampowered.com https://avatars.steamstatic.com; connect-src 'none'" />
 <title>Steam Multi-Account Hub</title>
+<link rel="stylesheet" href="css/fonts.css" />
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
   <div class="vo">
-    <aside class="canh">
-      <div class="canh-tieu-de">Tài khoản</div>
-      <div id="danhSachAcc" class="canh-danh-sach"></div>
-      <button id="nutThemAcc" class="nut">+ Thêm tài khoản</button>
-      <button id="nutDongBo" class="nut">↻ Đồng bộ thư viện</button>
-    </aside>
 
-    <main class="chinh">
-      <div class="thanh-tren">
-        <input id="oTim" class="o-tim" type="text" placeholder="Tìm game…" />
-        <button id="nutSapXep" class="nut">Sắp theo tên</button>
-        <span id="dongTrangThai" class="dong-trang-thai"></span>
+    <nav class="rail" aria-label="Điều hướng chính">
+      <div class="rail-dau" title="Steam Multi-Account Hub">◈</div>
+
+      <button class="rail-muc dang-chon" aria-current="page" title="Thư viện">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor"/>
+        </svg>
+        <span class="doc-cho-may-doc">Thư viện</span>
+      </button>
+
+      <button class="rail-muc" id="nutThemAccRail" title="Thêm tài khoản">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="10" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M3.6 20c0-3.5 2.9-5.6 6.4-5.6 1.3 0 2.5.3 3.5.8"
+                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M17.5 14.5v6M14.5 17.5h6"
+                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="doc-cho-may-doc">Thêm tài khoản</span>
+      </button>
+    </nav>
+
+    <div class="khung">
+
+      <header class="top-bar">
+        <input id="oTim" class="o-tim" type="text" placeholder="Tìm game…" aria-label="Tìm game" />
+        <button id="nutSapXep" class="nut nut-phu">Sắp theo tên</button>
+        <span id="dongTrangThai" class="so-lieu"></span>
+        <div id="avatarActive" class="avatar-vung"></div>
+      </header>
+
+      <div class="than">
+        <aside class="canh" aria-label="Tài khoản">
+          <div class="canh-tieu-de">Tài khoản</div>
+          <div id="danhSachAcc" class="canh-danh-sach"></div>
+          <button id="nutThemAcc" class="nut nut-phu">+ Thêm tài khoản</button>
+          <button id="nutDongBo" class="nut nut-phu">↻ Đồng bộ thư viện</button>
+        </aside>
+
+        <main class="vung-cuon">
+          <h1 id="tieuDeSection" class="tieu-de-section">Thư viện của bạn</h1>
+          <div id="luoiGame" class="luoi-game"></div>
+        </main>
       </div>
-      <div class="vung-cuon">
-        <div id="luoiGame" class="luoi-game"></div>
-      </div>
-    </main>
+
+    </div>
   </div>
 
   <div id="lopPhu" class="lop-phu an"></div>

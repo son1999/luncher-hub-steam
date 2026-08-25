@@ -17,6 +17,7 @@
     const moTa = el('p', { text: 'Steam sẽ đăng xuất rồi đăng nhập lại, mất khoảng 5 đến 15 giây.' });
 
     const hop = el('div', { class: 'hop' }, [
+      el('button', { class: 'hop-dong', title: 'Đóng', text: '✕', onclick: () => dong() }),
       el('h2', { text: tenGame }),
       moTa,
       than,
@@ -37,9 +38,18 @@
       lopPhu.innerHTML = '';
     }
 
+    // Tai khoan vua switch sang la tai khoan dang dang nhap trong Steam.
+    // Day la trang thai "song" duy nhat app biet duoc, va la thu Pulse Edge
+    // ma hoa.
+    async function danhDauDangSong() {
+      const prefs = await window.hub.prefs.set({ activeAccountId: accountId });
+      App.datState({ prefs });
+    }
+
     window.hub.switcher
       .start({ accountId, appid })
       .then((kq) => {
+        danhDauDangSong();
         if (kq.status === 'needs_guard') {
           moTa.textContent =
             'Steam đang hỏi mã Steam Guard. Nhập mã vào cửa sổ Steam rồi bấm tiếp tục.';
@@ -56,8 +66,8 @@
       })
       .catch((e) => {
         moTa.textContent = e.message;
-        moTa.style.color = 'var(--loi)';
-        hanhDong.appendChild(el('button', { class: 'nut', text: 'Đóng', onclick: dong }));
+        moTa.style.color = 'var(--ember-red)';
+        hanhDong.appendChild(el('button', { class: 'nut-phu', text: 'Đóng', onclick: dong }));
       });
   }
 

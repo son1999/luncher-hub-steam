@@ -25,7 +25,11 @@ function demoData() {
     return { appid, name, ownedBy };
   });
 
-  return { accounts, games, prefs: { pinned: [], sort: 'name', activeFilter: null } };
+  return {
+    accounts,
+    games,
+    prefs: { pinned: [], sort: 'name', activeFilter: null, activeAccountId: 'demo-2' },
+  };
 }
 
 module.exports = { demoData };

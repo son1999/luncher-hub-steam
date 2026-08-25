@@ -6,7 +6,7 @@ const SECRET_FIELDS = {
   identitySecret: 'encIdentitySecret',
 };
 
-const PREFS_MAC_DINH = { pinned: [], sort: 'name', activeFilter: null };
+const PREFS_MAC_DINH = { pinned: [], sort: 'name', activeFilter: null, activeAccountId: null };
 
 function createAccountStore({ store, secrets }) {
   function doc() {

@@ -41,12 +41,15 @@
     thu();
   }
 
-  // Chi so tai khoan quyet dinh sac do tren dai so huu. Dung chi so on dinh
-  // theo thu tu them vao chu khong theo thu tu hien thi.
-  function mauAcc(accountId) {
-    const i = App.state.accounts.findIndex((a) => a.id === accountId);
-    return `var(--acc-${(i < 0 ? 0 : i % 6) + 1})`;
+  // Chu dai dien tren avatar. Lay chu dau cua hai tu dau, vi nhan tai khoan
+  // hay bat dau bang cung mot tu ("Acc chinh", "Acc phu 2") nen mot ky tu
+  // khong du de phan biet.
+  function chuDaiDien(nhan) {
+    const tu = String(nhan || '').trim().split(/\s+/).filter(Boolean);
+    if (tu.length === 0) return '?';
+    if (tu.length === 1) return tu[0].slice(0, 2).toUpperCase();
+    return (tu[0][0] + tu[1][0]).toUpperCase();
   }
 
-  App.util = { escapeHtml, el, ganAnhGame, mauAcc };
+  App.util = { escapeHtml, el, ganAnhGame, chuDaiDien };
 })(typeof self !== 'undefined' ? self : globalThis);

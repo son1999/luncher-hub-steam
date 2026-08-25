@@ -19,8 +19,8 @@ function deps(overrides) {
       updateAccount: () => ({ id: 'a', label: 'Moi' }),
       addAccount: (d) => ({ id: 'moi', label: d.label }),
       getSecret: () => 'bi-mat',
-      getPrefs: () => ({ pinned: [], sort: 'name', activeFilter: null }),
-      setPrefs: (p) => Object.assign({ pinned: [], sort: 'name', activeFilter: null }, p),
+      getPrefs: () => ({ pinned: [], sort: 'name', activeFilter: null, activeAccountId: null }),
+      setPrefs: (p) => Object.assign({ pinned: [], sort: 'name', activeFilter: null, activeAccountId: null }, p),
     },
     auth: {
       beginQr: async () => ({ sessionId: 's1', qrUrl: 'u', expiresAt: 0 }),

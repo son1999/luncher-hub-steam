@@ -111,6 +111,7 @@
     const tabMatKhau = el('button', { class: 'tab', text: 'Tên và mật khẩu' });
 
     const hop = el('div', { class: 'hop' }, [
+      el('button', { class: 'hop-dong', title: 'Đóng', text: '✕', onclick: () => dong(lopPhu) }),
       el('h2', { text: account ? `Đăng nhập lại "${account.label}"` : 'Thêm tài khoản Steam' }),
       el('p', {
         text: account
@@ -120,7 +121,7 @@
       el('div', { class: 'tab-hang' }, [tabQr, tabMatKhau]),
       than,
       el('div', { class: 'hop-hanh-dong' }, [
-        el('button', { class: 'nut', text: 'Đóng', onclick: () => dong(lopPhu) }),
+        el('button', { class: 'nut-ma', text: 'Đóng', onclick: () => dong(lopPhu) }),
       ]),
     ]);
 

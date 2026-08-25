@@ -104,6 +104,19 @@ app.whenReady().then(() => {
         const kq = await cuaSo.webContents.executeJavaScript(process.env.HUB_SHOT_EVAL);
         console.log('[HUB_SHOT_EVAL]', kq);
       }
+      // CSS :hover chi kich hoat boi chuot that, khong the gia bang event.
+      if (process.env.HUB_SHOT_HOVER) {
+        const hop = await cuaSo.webContents.executeJavaScript(
+          `(() => { const e = document.querySelector(${JSON.stringify(process.env.HUB_SHOT_HOVER)});
+             if (!e) return null; const r = e.getBoundingClientRect();
+             return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; })()`
+        );
+        if (hop) {
+          cuaSo.webContents.sendInputEvent({ type: 'mouseMove', x: hop.x, y: hop.y });
+          console.log('[HUB_SHOT_HOVER] da di chuot toi', hop.x, hop.y);
+        }
+      }
+
       const cho = Number(process.env.HUB_SHOT_DELAY || 4500);
       await new Promise((r) => setTimeout(r, cho)); // cho anh poster tai xong
       const anh = await cuaSo.webContents.capturePage();

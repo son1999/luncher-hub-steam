@@ -51,12 +51,29 @@ Steam Guard chỉ hỏi mã khi đăng nhập trên **máy chưa được uỷ q
 - Đường dẫn Steam mặc định là `C:\Program Files (x86)\Steam\steam.exe`. Cài chỗ khác thì sửa `steamExePath` trong `main.js`.
 - `steam-session` và `steam-totp` dựng lại giao thức Steam từ quan sát chứ không phải SDK chính thức của Valve, nên có thể hỏng khi Valve đổi giao thức. Phiên bản được ghim chặt vì lý do đó.
 
+## Giao diện
+
+Giao diện theo hệ thống thiết kế **Nova Hub v1.0** (`DESIGN.md`): nền tối Void, đúng hai
+màu nhấn Pulse Violet và Circuit Cyan, ba font Unbounded / Inter / IBM Plex Mono, và
+nguyên tắc "ánh sáng = trạng thái".
+
+Ba font được **đóng gói sẵn trong app** (`src/renderer/fonts/`, chỉ subset latin,
+latin-ext và vietnamese, tổng khoảng 800 KB) nên app hiển thị đúng chữ tiếng Việt kể cả
+khi không có mạng.
+
+**Pulse Edge** — viền gradient cyan → violet nhấp nháy 2 giây một nhịp — chỉ dùng cho đúng
+một trạng thái: tài khoản đang đăng nhập trong Steam client. Không tái sử dụng cho hover
+hay bất kỳ trạng thái nào khác, nếu không nó mất ý nghĩa mã hoá thông tin.
+
 ## Cờ dành cho phát triển
 
 ```bash
 HUB_DEMO=1 npm start                          # nap du lieu gia, khong ghi vao store that
 HUB_SHOT=/tmp/anh.png npm start               # chup cua so roi thoat
 HUB_SHOT_CLICK="#nutThemAcc" ...              # bam mot nut truoc khi chup
+HUB_SHOT_HOVER=".the-game" ...                # di chuot that toi phan tu (de chup :hover)
+HUB_SHOT_EVAL="..." ...                       # chay JS truoc khi chup (vd. cuon trang)
+HUB_SHOT_DELAY=7000 ...                       # doi bao lau truoc khi chup, mac dinh 4500ms
 ```
 
 ## Kiểm thử

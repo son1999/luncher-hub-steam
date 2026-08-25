@@ -82,14 +82,14 @@ test('xoa tai khoan khac khong dung toi activeFilter dang co', () => {
 
 test('prefs co gia tri mac dinh khi store rong', () => {
   const { api } = setup();
-  assert.deepStrictEqual(api.getPrefs(), { pinned: [], sort: 'name', activeFilter: null });
+  assert.deepStrictEqual(api.getPrefs(), { pinned: [], sort: 'name', activeFilter: null, activeAccountId: null });
 });
 
 test('setPrefs chi va phan duoc truyen', () => {
   const { api } = setup();
   api.setPrefs({ sort: 'owners' });
   api.setPrefs({ pinned: [620] });
-  assert.deepStrictEqual(api.getPrefs(), { pinned: [620], sort: 'owners', activeFilter: null });
+  assert.deepStrictEqual(api.getPrefs(), { pinned: [620], sort: 'owners', activeFilter: null, activeAccountId: null });
 });
 
 test('updateAccount doi nhan ma khong dung den bi mat', () => {
