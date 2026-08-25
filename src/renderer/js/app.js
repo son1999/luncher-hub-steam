@@ -1,21 +1,72 @@
 (function () {
-  const { datState } = App;
+  const { datState, util } = App;
+  const { el } = util;
+
   const luoi = document.getElementById('luoiGame');
   const danhSachAcc = document.getElementById('danhSachAcc');
   const dongTrangThai = document.getElementById('dongTrangThai');
   const nutSapXep = document.getElementById('nutSapXep');
+  const lopPhu = document.getElementById('lopPhu');
 
-  App.dangKyThayDoi(() => {
+  App.dangKyThayDoi(veLai);
+
+  function veLai() {
     App.accounts.veDanhSach(danhSachAcc, { onLoc, onXoa, onDangNhapLai });
-
-    const soHien = App.library.veLuoi(luoi, moGame, doiGhim);
-    dongTrangThai.textContent = App.state.games.length
-      ? (soHien === App.state.games.length ? `${soHien} game` : `${soHien} / ${App.state.games.length} game`)
-      : 'Chưa đồng bộ';
-
     nutSapXep.textContent =
       App.state.prefs.sort === 'owners' ? 'Sắp theo số acc' : 'Sắp theo tên';
-  });
+
+    if (App.state.dangTai) {
+      veKhungXuong();
+      dongTrangThai.textContent = 'Đang đồng bộ…';
+      return;
+    }
+
+    if (veTrangThaiRong()) {
+      dongTrangThai.textContent = '';
+      return;
+    }
+
+    const soHien = App.library.veLuoi(luoi, moGame, doiGhim);
+    dongTrangThai.textContent =
+      soHien === App.state.games.length ? `${soHien} game` : `${soHien} / ${App.state.games.length} game`;
+  }
+
+  function veKhungXuong() {
+    luoi.innerHTML = '';
+    for (let i = 0; i < 12; i++) luoi.appendChild(el('div', { class: 'khung-xuong' }));
+  }
+
+  function veTrangThaiRong() {
+    if (App.state.accounts.length === 0) {
+      luoi.innerHTML = '';
+      luoi.appendChild(el('div', { class: 'trong' }, [
+        el('h3', { text: 'Chưa có tài khoản nào' }),
+        el('p', { text: 'Thêm tài khoản Steam đầu tiên để gộp thư viện game của nhiều acc lại một chỗ.' }),
+        el('button', {
+          class: 'nut-chinh',
+          text: '+ Thêm tài khoản',
+          onclick: () => document.getElementById('nutThemAcc').click(),
+        }),
+      ]));
+      return true;
+    }
+
+    if (App.state.games.length === 0) {
+      luoi.innerHTML = '';
+      luoi.appendChild(el('div', { class: 'trong' }, [
+        el('h3', { text: 'Chưa đồng bộ thư viện' }),
+        el('p', { text: 'Bấm "Đồng bộ thư viện" để tải danh sách game từ các tài khoản đã thêm.' }),
+        el('button', {
+          class: 'nut-chinh',
+          text: '↻ Đồng bộ thư viện',
+          onclick: () => document.getElementById('nutDongBo').click(),
+        }),
+      ]));
+      return true;
+    }
+
+    return false;
+  }
 
   document.getElementById('oTim').addEventListener('input', (e) => {
     datState({ query: e.target.value });
@@ -24,6 +75,21 @@
   nutSapXep.addEventListener('click', async () => {
     const moi = App.state.prefs.sort === 'owners' ? 'name' : 'owners';
     datState({ prefs: await window.hub.prefs.set({ sort: moi }) });
+  });
+
+  document.getElementById('nutDongBo').addEventListener('click', async () => {
+    datState({ dangTai: true });
+    try {
+      const kq = await window.hub.library.refresh();
+      datState({
+        games: kq.games,
+        loi: kq.errors,
+        dangTai: false,
+        accounts: await window.hub.accounts.list(),
+      });
+    } catch (e) {
+      datState({ dangTai: false, loi: [{ message: e.message }] });
+    }
   });
 
   async function onLoc(accountId) {
@@ -49,8 +115,7 @@
   }
 
   function moGame(g, accountId) {
-    // Task 15 thay bang lop phu tien trinh.
-    window.hub.switcher.start({ accountId, appid: g.appid });
+    App.switcherView.chay(lopPhu, { accountId, appid: g.appid, tenGame: g.name });
   }
 
   (async function khoiTao() {

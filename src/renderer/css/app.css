@@ -317,3 +317,102 @@ button { font-family: inherit; }
   line-height: 1.5;
   padding: 4px;
 }
+
+/* ---------- Lop phu ---------- */
+
+.lop-phu {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 8, 0.74);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.lop-phu.an { display: none; }
+
+.hop {
+  background: var(--nen-noi);
+  border: 1px solid var(--vien);
+  border-radius: var(--ban-kinh-lon);
+  padding: 24px;
+  width: 400px;
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.hop h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.hop p { margin: 0 0 16px; font-size: 13px; color: var(--chu-mo); line-height: 1.55; }
+
+.hop-hanh-dong { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+.hop-loi {
+  background: #2a1512;
+  border: 1px solid var(--loi);
+  color: #f2a99b;
+  border-radius: var(--ban-kinh);
+  padding: 10px 12px;
+  font-size: 12px;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Tien trinh switch ---------- */
+
+.buoc-hang { display: flex; flex-direction: column; gap: 11px; margin: 18px 0; }
+
+.buoc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--chu-rat-mo);
+}
+.buoc.dang-chay { color: var(--canh-bao); }
+.buoc.xong { color: var(--chu); }
+
+.buoc-cham {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vien-sang);
+  flex-shrink: 0;
+}
+.buoc.dang-chay .buoc-cham { background: var(--canh-bao); }
+.buoc.xong .buoc-cham { background: var(--chu); }
+
+.ma-guard {
+  font-family: var(--font-so);
+  font-size: 28px;
+  letter-spacing: 0.16em;
+  text-align: center;
+  background: var(--nen-cao);
+  border: 1px solid var(--vien-sang);
+  border-radius: var(--ban-kinh);
+  padding: 14px;
+  margin: 14px 0;
+}
+
+/* ---------- Trang thai rong va dang tai ---------- */
+
+.trong {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 340px;
+  color: var(--chu-mo);
+  text-align: center;
+}
+.trong h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--chu); }
+.trong p { margin: 0; max-width: 380px; line-height: 1.6; font-size: 13px; }
+
+.khung-xuong {
+  background: var(--nen-cao);
+  border-radius: var(--ban-kinh);
+  aspect-ratio: 2 / 3;
+  animation: tho 1.4s ease-in-out infinite;
+}
+@keyframes tho { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.7; } }
