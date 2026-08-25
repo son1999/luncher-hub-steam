@@ -75,7 +75,7 @@ Task này vừa dựng hạ tầng kiểm thử vừa giao module thuần tuý �
 Trong `"scripts"`, thêm dòng:
 
 ```json
-"test": "node --test test/"
+"test": "node --test \"test/**/*.test.js\""
 ```
 
 - [ ] **Step 2: Viết test thất bại**
