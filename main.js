@@ -85,7 +85,7 @@ app.whenReady().then(() => {
   // Co dev: chup cua so roi thoat, dung de kiem chung giao dien.
   if (process.env.HUB_SHOT) {
     cuaSo.webContents.once('did-finish-load', async () => {
-      await new Promise((r) => setTimeout(r, 2500)); // cho anh poster tai xong
+      await new Promise((r) => setTimeout(r, 4500)); // cho anh poster tai xong
       const anh = await cuaSo.webContents.capturePage();
       require('node:fs').writeFileSync(process.env.HUB_SHOT, anh.toPNG());
       app.quit();

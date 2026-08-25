@@ -21,9 +21,10 @@
     return node;
   }
 
-  // Thu lan luot poster doc roi header. Het duong thi ve gradient kem ten,
-  // de mat mang van doc duoc thu vien.
-  function ganAnhGame(imgEl, appid, name) {
+  // Thu lan luot poster doc roi header. Het duong thi ve gradient va goi
+  // onHetDuong de noi goi ve ten game len tren, de mat mang van doc duoc
+  // thu vien.
+  function ganAnhGame(imgEl, appid, onHetDuong) {
     const urls = App.gameArt.artUrls(appid);
     let i = 0;
     function thu() {
@@ -31,7 +32,7 @@
         const [c1, c2] = App.gameArt.fallbackColors(appid);
         imgEl.removeAttribute('src');
         imgEl.style.background = `linear-gradient(160deg, ${c1}, ${c2})`;
-        imgEl.setAttribute('data-khong-anh', name);
+        if (onHetDuong) onHetDuong();
         return;
       }
       imgEl.src = urls[i++];

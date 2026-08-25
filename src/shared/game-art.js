@@ -9,7 +9,7 @@
   // game cu hoac indie khong co poster.
   function artUrls(appid) {
     const id = String(appid);
-    return [`${CDN}/${id}/library_600x900.jpg`, `${CDN}/${id}/header_460x215.jpg`];
+    return [`${CDN}/${id}/library_600x900.jpg`, `${CDN}/${id}/header.jpg`];
   }
 
   // Goc vang kim cho hai appid lien nhau ra hai mau cach xa nhau.

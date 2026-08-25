@@ -220,7 +220,7 @@ phách khi đang chuyển tài khoản, đỏ khi lỗi. Nút Play là khối tr
 Dùng font stack hệ thống, thứ đúng cho một app desktop.
 
 **Ảnh.** `library_600x900.jpg` trên CDN Steam theo `appid`. Nhiều game cũ và indie không
-có ảnh này nên cần chuỗi dự phòng: poster dọc, rồi `header_460x215.jpg`, rồi ô chữ đặt
+có ảnh này nên cần chuỗi dự phòng: poster dọc, rồi `header.jpg`, rồi ô chữ đặt
 tên game trên nền gradient sinh từ `appid`. Mất mạng thì thư viện vẫn hiện đủ tên và bấm
 Play được, chỉ mất ảnh.
 
